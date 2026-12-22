@@ -16,12 +16,12 @@ Prévoir la forme du résultat d’une opération numpy avant de la lancer, et v
 ## Ce que vous allez faire
 
 1. Lire la cellule de configuration : elle seule change entre mode complet et mode smoke (taille des matrices, taille du lot, taille de la matrice orthogonale).
-2. Lire l’exemple de la boutique (section « Pourquoi ça compte » du cours) : `commandes @ tarifs` donne un tableau (3, 2), et `tarifs @ commandes` échoue.
+2. Lire l’exemple des courses au marché (section « Pourquoi ça compte » du cours) : `achats @ tarifs` donne un tableau (3, 2), et `tarifs @ achats` échoue.
 3. Cliquer sur « Lancer le calcul » dans l’éditeur marimo : ordre des produits, `@` contre `*`, transposée, broadcasting, couche dense sur un lot, matrice orthogonale.
 
 ## Résultat attendu
 
-- Boutique : 38 € et 0,8 kg, 24 € et 1,2 kg, 31 € et 1 kg ; `tarifs @ commandes` lève une `ValueError` (« mismatch in its core dimension »).
+- Courses au marché : 38 € et 0,8 kg, 24 € et 1,2 kg, 31 € et 1 kg ; `tarifs @ achats` lève une `ValueError` (« mismatch in its core dimension »).
 - $(AB)\mathbf{x} = A(B\mathbf{x})$ à $10^{-10}$ près (écart relatif mesuré : $10^{-15}$), mais $n^3 + n^2$ multiplications contre $2n^2$ : **au moins 100 fois plus** (mesuré : 500 fois pour $n = 1\,000$, 150 fois pour $n = 300$ en smoke).
 - `M @ N` donne $\begin{pmatrix} 19 & 22 \\ 43 & 50 \end{pmatrix}$, `M * N` donne $\begin{pmatrix} 5 & 12 \\ 21 & 32 \end{pmatrix}$ ; $(PR)^\top = R^\top P^\top$ exactement, et $P^\top R^\top$ n’existe pas pour $P$ de forme (2, 3) et $R$ de forme (3, 4).
 - Broadcasting : $(3, 1) + (1, 4)$ donne la table $(3, 4)$ de 1 à 24 ; $(3, 4) + (3,)$ lève « operands could not be broadcast together » ; $(40,) - (40, 1)$ donne un tableau $(40, 40)$ et une erreur quadratique **au moins 10 fois trop grande** (mesuré : 1,18 au lieu de 0,0083).

@@ -40,9 +40,10 @@ def _(mo):
 
     1. **Jensen** : pour $X$ uniforme sur $[1 \,;\, 4]$, la moyenne des $\ln X$ tirés est sous
        $\ln$ de la moyenne, et l’écart approche la valeur exacte (section 2).
-    2. **Information mutuelle** du tableau des pages lourdes et lentes, $(0{,}4 \,;\, 0{,}1 \,;\,
-       0{,}1 \,;\, 0{,}4)$ : 0,278 bit exactement ; estimée sur $N$ tirages, elle s’en approche,
-       et celle d’un tableau indépendant reste petite mais positive (section 4).
+    2. **Information mutuelle** du tableau du ciel du matin et de la pluie, $(0{,}4 \,;\,
+       0{,}1 \,;\, 0{,}1 \,;\, 0{,}4)$ : 0,278 bit exactement ; estimée sur $N$ tirages,
+       elle s’en approche, et celle d’un tableau indépendant reste petite mais positive
+       (section 4).
     3. **EM** sur un mélange de deux gaussiennes à une dimension : $\ln p$ ne baisse jamais,
        l’ELBO reste dessous et la touche après chaque étape E (sections 5 et 6).
     4. **KL d’un encodeur gaussien** contre $\mathcal{N}(0 \,;\, 1)$ : formule fermée

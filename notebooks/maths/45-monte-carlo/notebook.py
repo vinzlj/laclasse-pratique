@@ -41,8 +41,9 @@ def _(mo):
     1. **π par fléchettes** : l’erreur décroît comme $\frac{1}{\sqrt{n}}$, et la marge à 95 %
        $1{,}96\,\sigma/\sqrt{n}$ (avec $\sigma \approx 1{,}642$) contient l’erreur environ 95 fois
        sur 100 (section 1).
-    2. **Transformée inverse** : $-200 \ln(1 - U)$ suit la loi exponentielle de moyenne 200 ;
-       son 99ᵉ centile estimé approche $-200 \ln 0{,}01 \approx 921{,}0$ (section 2).
+    2. **Transformée inverse** : l’écart entre deux clients de la boulangerie du cours,
+       $-200 \ln(1 - U)$, suit la loi exponentielle de moyenne 200 s ; son 99ᵉ centile estimé
+       approche $-200 \ln 0{,}01 \approx 921{,}0$ s (section 2).
     3. **Échantillonnage préférentiel** de $P(Z > 3) \approx 0{,}00135$ : avec
        $q = \mathcal{N}(3 \,;\, 1)$, la variance est divisée par environ 218 (section 3).
     4. **Mélange** $0{,}7\,\mathcal{N}(0 \,;\, 1) + 0{,}3\,\mathcal{N}(4 \,;\, 1)$ : variance 4,36,
@@ -109,13 +110,13 @@ def _(bouton, config, math, mo, np, rng, time):
     # pente de log(erreur moyenne) en fonction de log(n)
     pente_pi = float(np.polyfit(np.log10(tailles_pi), np.log10(erreurs_pi.mean(axis=0)), 1)[0])
 
-    # 2. Transformée inverse : exponentielle de moyenne 200, 99ᵉ centile
+    # 2. Transformée inverse : écart entre deux clients, exponentielle de moyenne 200 s, 99ᵉ centile
     u = rng.random(config["n_expo"])
-    temps = -200 * np.log(1 - u)
-    moyenne_expo = float(temps.mean())
-    p99_estime = float(np.quantile(temps, 0.99))
+    ecarts_clients = -200 * np.log(1 - u)
+    moyenne_expo = float(ecarts_clients.mean())
+    p99_estime = float(np.quantile(ecarts_clients, 0.99))
     p99_exact = -200 * math.log(0.01)
-    au_dela_p99 = float(np.mean(temps > p99_exact))
+    au_dela_p99 = float(np.mean(ecarts_clients > p99_exact))
 
     # 3. P(Z > 3) : directe contre préférentielle (q = N(3 ; 1), w(x) = exp(−3x + 4,5))
     p_rare = 0.5 * math.erfc(3 / math.sqrt(2))
@@ -207,7 +208,7 @@ def _(bouton, config, math, mo, np, rng, time):
     print(f"Calcul : {duree:.1f} s")
     return (au_dela_p99, couverture_pi, duree, erreurs_pi, estimations_bandit, gradients, moyenne_expo,
             p99_estime, p99_exact, part_gauche, pente_pi, ratio_variances, stats_combinaison,
-            stats_melange, tailles_pi, temps, trace_pa, x_bruit, x_sans, marges_pi)
+            stats_melange, tailles_pi, ecarts_clients, trace_pa, x_bruit, x_sans, marges_pi)
 
 
 @app.cell
@@ -253,7 +254,7 @@ def _(sp):
 
 
 @app.cell
-def _(SMOKE, erreurs_pi, marges_pi, mo, np, plt, sauvegarder_figure, tailles_pi, temps, trace_pa,
+def _(SMOKE, erreurs_pi, marges_pi, mo, np, plt, sauvegarder_figure, tailles_pi, ecarts_clients, trace_pa,
       x_bruit, x_sans):
     def _tracer():
         fig, axes = plt.subplots(1, 3, figsize=(13, 3.8))
@@ -263,9 +264,9 @@ def _(SMOKE, erreurs_pi, marges_pi, mo, np, plt, sauvegarder_figure, tailles_pi,
         axes[0].set(xlabel="n", ylabel="|estimation − π|", title="π par fléchettes")
         axes[0].legend(fontsize=8)
         grille = np.linspace(0, 1200, 300)
-        axes[1].hist(temps[temps < 1200], bins=60, density=True, alpha=0.6, label="−200 ln(1 − U)")
+        axes[1].hist(ecarts_clients[ecarts_clients < 1200], bins=60, density=True, alpha=0.6, label="−200 ln(1 − U)")
         axes[1].plot(grille, np.exp(-grille / 200) / 200, color="C1", label="densité exponentielle")
-        axes[1].set(xlabel="temps (ms)", title="Transformée inverse")
+        axes[1].set(xlabel="écart entre deux clients (s)", title="Transformée inverse")
         axes[1].legend(fontsize=8)
         xs = np.linspace(-5, 5, 400)
         dens = 0.7 * np.exp(-((xs + 2) / 0.8) ** 2 / 2) + 0.3 * np.exp(-((xs - 2) / 0.8) ** 2 / 2)

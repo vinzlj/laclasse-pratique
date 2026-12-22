@@ -190,7 +190,7 @@ def _(sp):
     _M = sp.Matrix([[sp.Rational(9, 10), sp.Rational(2, 10)], [sp.Rational(1, 10), sp.Rational(8, 10)]])
     assert set(_M.eigenvals()) == {1, sp.Rational(7, 10)}
     print(f"sympy : quotients de Rayleigh exacts {_quotients} ; A¹⁰ de (4 1 ; 2 3) vérifiée ; "
-          f"valeurs propres des abonnements {sorted(_M.eigenvals())}")
+          f"valeurs propres des deux boulangeries {sorted(_M.eigenvals())}")
     return
 
 

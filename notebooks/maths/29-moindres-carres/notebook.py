@@ -1,10 +1,10 @@
 # Notebook 29-moindres-carres (chapitre 29, Statistique à deux variables : écart-type,
 # centrer-réduire, moindres carrés, corrélation).
 #
-# Moindres carrés sur les cinq pages du cours (poids et temps de chargement), puis sur un jeu
-# simulé (graine 42) : formules a = cov(x, y)/V(x) et b = ȳ − a x̄ comparées à np.polyfit,
-# résidus de somme nulle, R² égal à r², effet d’un seul point aberrant sur r, et ajustement
-# exponentiel par ln.
+# Moindres carrés sur les cinq pièces du cours (surface des murs et temps de peinture), puis sur
+# un jeu simulé (graine 42) : formules a = cov(x, y)/V(x) et b = ȳ − a x̄ comparées à
+# np.polyfit, résidus de somme nulle, R² égal à r², effet d’un seul point aberrant sur r, et
+# ajustement exponentiel par ln.
 #
 #   make nb NUM=29              → éditeur marimo (bouton « Lancer le calcul »)
 #   make nb NUM=29 MODE=run     → script complet
@@ -45,15 +45,15 @@ def _(mo):
 
     variance et covariance divisées par $n$. Quatre expériences :
 
-    1. **Les cinq pages du cours** (1 à 5 Mo, 1,1 à 3,8 s) : sympy redonne exactement
+    1. **Les cinq pièces du cours** (10 à 50 m² de murs, 1,1 à 3,8 h) : sympy redonne exactement
        $a = \frac{17}{25}$ et $b = \frac{23}{50}$, et `np.polyfit` trouve la même droite.
     2. **Un nuage simulé** de $n$ points autour de $y = 0{,}7x + 0{,}5$ (bruit gaussien,
        graine 42) : formules contre `np.polyfit`, somme des résidus, $R^2 = r^2$.
     3. **Un point aberrant** : on ajoute au nuage de la démo du cours un point $M$ que l’on
        promène sur une grille ; on cherche où $r$ tombe près de 0.
-    4. **Un nuage exponentiel** (utilisateurs d’un service, mois 0 à 5) : la droite ajustée
-       sur $\ln y$ donne $y \approx 120{,}9 \times 2{,}01^x$, alors qu’une droite ajustée
-       directement sur $y$ prédit un nombre d’utilisateurs négatif au mois 0.
+    4. **Un nuage exponentiel** (surface couverte par une plante invasive, mois 0 à 5) : la
+       droite ajustée sur $\ln y$ donne $y \approx 120{,}9 \times 2{,}01^x$, alors qu’une
+       droite ajustée directement sur $y$ prédit une surface négative au mois 0.
     """)
 
 
@@ -97,7 +97,7 @@ def _(np):
 
 @app.cell
 def _(sp):
-    # --- Vérification exacte (sympy) sur les cinq pages du cours ---
+    # --- Vérification exacte (sympy) sur les cinq pièces du cours ---
     xs = [sp.Integer(k) for k in range(1, 6)]
     ys = [sp.Rational(v) for v in ("11/10", "19/10", "12/5", "33/10", "19/5")]
     n = len(xs)
@@ -135,13 +135,13 @@ def _(a_ex, ajuster, b_ex, bouton, config, mo, np, rng, time):
             mo.md("*Cliquez sur « Lancer le calcul ».*"))
 
     t0 = time.perf_counter()
-    # 1. Les cinq pages du cours
-    pages_x = np.arange(1, 6, dtype=float)
-    pages_y = np.array([1.1, 1.9, 2.4, 3.3, 3.8])
-    pages = ajuster(pages_x, pages_y)
-    pf_pages = np.polyfit(pages_x, pages_y, 1)
-    ecart_pages = max(abs(pages["a"] - float(a_ex)), abs(pages["b"] - float(b_ex)),
-                      abs(pf_pages[0] - pages["a"]), abs(pf_pages[1] - pages["b"]))
+    # 1. Les cinq pièces du cours
+    pieces_x = np.arange(1, 6, dtype=float)
+    pieces_y = np.array([1.1, 1.9, 2.4, 3.3, 3.8])
+    pieces = ajuster(pieces_x, pieces_y)
+    pf_pieces = np.polyfit(pieces_x, pieces_y, 1)
+    ecart_pieces = max(abs(pieces["a"] - float(a_ex)), abs(pieces["b"] - float(b_ex)),
+                      abs(pf_pieces[0] - pieces["a"]), abs(pf_pieces[1] - pieces["b"]))
 
     # 2. Nuage simulé
     xs_sim = rng.uniform(0, 10, config["n_simule"])
@@ -164,13 +164,13 @@ def _(a_ex, ajuster, b_ex, bouton, config, mo, np, rng, time):
 
     # 4. Nuage exponentiel : ln y contre y
     mois = np.arange(6, dtype=float)
-    users = np.array([120, 250, 480, 1000, 1900, 4100], dtype=float)
-    ajust_ln = ajuster(mois, np.log(users))
-    ajust_lin = ajuster(mois, users)
+    surface = np.array([120, 250, 480, 1000, 1900, 4100], dtype=float)
+    ajust_ln = ajuster(mois, np.log(surface))
+    ajust_lin = ajuster(mois, surface)
     k_exp, q_exp = float(np.exp(ajust_ln["b"])), float(np.exp(ajust_ln["a"]))
     duree = time.perf_counter() - t0
-    print(f"Pages : a = {pages['a']:.4f}, b = {pages['b']:.4f}, r = {pages['r']:.4f}, "
-          f"R² = {pages['R2']:.4f}, écart à sympy et polyfit {ecart_pages:.1e}")
+    print(f"Pièces : a = {pieces['a']:.4f}, b = {pieces['b']:.4f}, r = {pieces['r']:.4f}, "
+          f"R² = {pieces['R2']:.4f}, écart à sympy et polyfit {ecart_pieces:.1e}")
     print(f"Simulé ({config['n_simule']} points) : a = {sim['a']:.4f}, b = {sim['b']:.4f}, "
           f"r = {sim['r']:.4f}, |R² − r²| = {abs(sim['R2'] - sim['r'] ** 2):.1e}, "
           f"somme des résidus {np.sum(sim['residus']):.1e}")
@@ -179,23 +179,23 @@ def _(a_ex, ajuster, b_ex, bouton, config, mo, np, rng, time):
     print(f"Exponentiel : ln y ≈ {ajust_ln['a']:.4f} x + {ajust_ln['b']:.4f}, y ≈ {k_exp:.1f} × {q_exp:.3f}^x, "
           f"R²(ln) = {ajust_ln['R2']:.4f} ; droite sur y : {ajust_lin['a']:.1f} x {ajust_lin['b']:+.1f}, "
           f"R² = {ajust_lin['R2']:.3f}")
-    return (ajust_lin, ajust_ln, duree, ecart_pages, ecart_sim, grille, k_exp, mois, pages,
-            pages_x, pages_y, pres_de_zero, q_exp, r_coin, r_grille, r_nuage, sim, users,
+    return (ajust_lin, ajust_ln, duree, ecart_pieces, ecart_sim, grille, k_exp, mois, pieces,
+            pieces_x, pieces_y, pres_de_zero, q_exp, r_coin, r_grille, r_nuage, sim, surface,
             xs_sim, ys_sim)
 
 
 @app.cell
-def _(SMOKE, ajust_lin, grille, k_exp, mo, mois, np, pages, pages_x, pages_y, plt, q_exp,
-      r_grille, sauvegarder_figure, users):
+def _(SMOKE, ajust_lin, grille, k_exp, mo, mois, np, pieces, pieces_x, pieces_y, plt, q_exp,
+      r_grille, sauvegarder_figure, surface):
     # --- Figure, sauvegardée dans figures/ (suffixe -smoke : n’écrase pas celle du run complet) ---
     fig, axs = plt.subplots(1, 3, figsize=(14, 4.2), layout="constrained")
     ax = axs[0]
-    ax.plot(pages_x, pages_y, "o", label="pages mesurées")
+    ax.plot(pieces_x, pieces_y, "o", label="pièces mesurées")
     xx = np.linspace(0, 8, 50)
-    ax.plot(xx, pages["a"] * xx + pages["b"], "-", label=f"y = {pages['a']:.2f}x + {pages['b']:.2f}")
-    for xi, yi, ei in zip(pages_x, pages_y, pages["residus"], strict=True):
+    ax.plot(xx, pieces["a"] * xx + pieces["b"], "-", label=f"y = {pieces['a']:.2f}x + {pieces['b']:.2f}")
+    for xi, yi, ei in zip(pieces_x, pieces_y, pieces["residus"], strict=True):
         ax.plot([xi, xi], [yi, yi - ei], "k:", lw=1)
-    ax.set(xlabel="poids (Mo)", ylabel="temps (s)", title="Droite des moindres carrés")
+    ax.set(xlabel="surface des murs (dizaines de m²)", ylabel="temps de peinture (h)", title="Droite des moindres carrés")
     ax.legend()
 
     ax = axs[1]
@@ -206,11 +206,11 @@ def _(SMOKE, ajust_lin, grille, k_exp, mo, mois, np, pages, pages_x, pages_y, pl
     fig.colorbar(im, ax=ax)
 
     ax = axs[2]
-    ax.plot(mois, users, "o", label="utilisateurs")
+    ax.plot(mois, surface, "o", label="surface mesurée")
     mm = np.linspace(0, 5, 50)
     ax.plot(mm, k_exp * q_exp**mm, "-", label=f"{k_exp:.0f} × {q_exp:.2f}^x (ajustée sur ln y)")
     ax.plot(mm, ajust_lin["a"] * mm + ajust_lin["b"], "--", label="droite ajustée sur y")
-    ax.set(xlabel="mois", ylabel="utilisateurs", title="Ajustement exponentiel")
+    ax.set(xlabel="mois", ylabel="surface couverte (m²)", title="Ajustement exponentiel")
     ax.legend()
     chemins = sauvegarder_figure(fig, "moindres-carres-smoke" if SMOKE else "moindres-carres",
                                  mo.notebook_dir() / "figures")
@@ -220,15 +220,15 @@ def _(SMOKE, ajust_lin, grille, k_exp, mo, mois, np, pages, pages_x, pages_y, pl
 
 
 @app.cell
-def _(SMOKE, ajust_lin, ajust_ln, duree, ecart_pages, ecart_sim, mo, np, pages, pres_de_zero,
+def _(SMOKE, ajust_lin, ajust_ln, duree, ecart_pieces, ecart_sim, mo, np, pieces, pres_de_zero,
       q_exp, r_coin, r_nuage, sim):
     # --- Bilan : seuils chiffrés du README, vérifiés aussi en smoke ---
     tol_a = 0.1 if SMOKE else 0.02
     echecs = []
-    if ecart_pages > 1e-12:
-        echecs.append(f"pages : écart aux valeurs exactes {ecart_pages:.1e}")
-    if abs(pages["r"] - 0.9961) > 1e-4 or abs(pages["R2"] - pages["r"] ** 2) > 1e-12:
-        echecs.append(f"pages : r = {pages['r']:.5f}, R² = {pages['R2']:.5f}")
+    if ecart_pieces > 1e-12:
+        echecs.append(f"pièces : écart aux valeurs exactes {ecart_pieces:.1e}")
+    if abs(pieces["r"] - 0.9961) > 1e-4 or abs(pieces["R2"] - pieces["r"] ** 2) > 1e-12:
+        echecs.append(f"pièces : r = {pieces['r']:.5f}, R² = {pieces['R2']:.5f}")
     if ecart_sim > 1e-9:
         echecs.append(f"simulé : formules et polyfit diffèrent de {ecart_sim:.1e}")
     if abs(sim["a"] - 0.7) > tol_a:
@@ -241,15 +241,15 @@ def _(SMOKE, ajust_lin, ajust_ln, duree, ecart_pages, ecart_sim, mo, np, pages, 
         echecs.append(f"exponentiel : a = {ajust_ln['a']:.4f}, R² = {ajust_ln['R2']:.4f}")
     if echecs:
         raise SystemExit("Bilan : ÉCHEC : " + " ; ".join(echecs))
-    print(f"Bilan : OK (pages a = 0,68, b = 0,46, r = {pages['r']:.4f} ; simulé a = {sim['a']:.4f}, "
+    print(f"Bilan : OK (pièces a = 0,68, b = 0,46, r = {pieces['r']:.4f} ; simulé a = {sim['a']:.4f}, "
           f"r = {sim['r']:.4f} ; r passe de {r_nuage:.3f} à {r_coin:.3f} avec M(0 ; 9) ; "
           f"facteur mensuel {q_exp:.3f} ; {duree:.2f} s)")
     def fr(v, d):
         return f"{v:.{d}f}".replace(".", ",").replace("-", "−")
 
-    mo.md(f"**Bilan** : droite des pages $y = 0{{,}}68x + 0{{,}}46$, $r \\approx$ {fr(pages['r'], 4)} ; "
+    mo.md(f"**Bilan** : droite des pièces $y = 0{{,}}68x + 0{{,}}46$, $r \\approx$ {fr(pieces['r'], 4)} ; "
           f"un seul point en $(0 \\,;\\, 9)$ fait passer $r$ de {fr(r_nuage, 3)} à {fr(r_coin, 3)} ; "
-          f"le nombre d’utilisateurs est multiplié par environ {fr(q_exp, 2)} chaque mois.")
+          f"la surface couverte est multipliée par environ {fr(q_exp, 2)} chaque mois.")
     return
 
 

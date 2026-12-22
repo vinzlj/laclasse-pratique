@@ -39,7 +39,7 @@ Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure
 
 1. Pourquoi la version stable retranche-t-elle le **plus grand** score, et pas le plus petit ?
 2. Avec $T = 0{,}25$, combien de fois sur 400 000 tirages s’attend-on à voir « toit » ? Comparez avec la fréquence affichée.
-3. Une API de chat accepte `temperature: 0`. Que peut-elle faire, puisque diviser par 0 est impossible ?
+3. Le réglage « température » d’un assistant de conversation accepte la valeur 0. Que peut faire le logiciel, puisque diviser par 0 est impossible ?
 
 ## Pour aller plus loin
 

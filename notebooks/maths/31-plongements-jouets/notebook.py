@@ -1,10 +1,11 @@
 # Notebook 31-plongements-jouets (chapitre 31, Vecteurs de ℝⁿ, normes, similarité cosinus,
 # projections).
 #
-# Des « plongements » jouets : des textes de trois thèmes résumés par neuf comptages de mots,
-# de longueurs très différentes. Plus proche voisin par distance euclidienne contre similarité
-# cosinus ; vecteurs normalisés (les deux classements coïncident) ; codage one-hot (toutes les
-# distances valent √2) ; k-means écrit en numpy, dont l’inertie ne remonte jamais.
+# Des « plongements » jouets : des recettes de trois familles résumées par les quantités de neuf
+# ingrédients, pour des nombres de personnes très différents. Plus proche voisin par distance
+# euclidienne contre similarité cosinus ; vecteurs normalisés (les deux classements
+# coïncident) ; codage one-hot (toutes les distances valent √2) ; k-means écrit en numpy, dont
+# l’inertie ne remonte jamais.
 #
 #   make nb NUM=31              → éditeur marimo (bouton « Lancer le calcul »)
 #   make nb NUM=31 MODE=run     → script complet
@@ -34,13 +35,15 @@ def _(mo):
     mo.md(r"""
     # Plongements jouets : distance ou cosinus ?
 
-    **Chapitre 31, sections 5 et 6.** Chaque texte est résumé par un vecteur de $\R^9$ : le
-    nombre de fois où il emploie neuf mots, trois par thème (Python, CSS, cuisine). Un texte
-    long a de grands comptages, un texte court de petits : la **longueur** du vecteur dit la
-    taille du texte, sa **direction** dit son thème. Quatre expériences :
+    **Chapitre 31, sections 5 et 6.** Comme les crèmes et la boisson chaude du cours, chaque
+    recette est résumée par un vecteur de $\R^9$ : les quantités de neuf ingrédients, trois
+    typiques de chaque famille (desserts aux œufs, boissons chaudes, pains). Une recette pour
+    beaucoup de monde a de grandes quantités, une recette pour une personne de petites : la
+    **longueur** du vecteur dit le nombre de parts, sa **direction** dit la famille. Quatre
+    expériences :
 
-    1. **Plus proche voisin.** On range chaque texte d’un grand lot de requêtes dans le thème
-       de son plus proche voisin parmi 12 textes de référence, d’abord par la distance
+    1. **Plus proche voisin.** On range chaque recette d’un grand lot dans la famille de sa
+       plus proche voisine parmi 12 recettes de référence, d’abord par la distance
        euclidienne $\lVert \mathbf{u} - \mathbf{v} \rVert_2$, puis par la similarité cosinus
        $\frac{\langle \mathbf{u}, \mathbf{v} \rangle}{\lVert \mathbf{u} \rVert_2 \lVert \mathbf{v} \rVert_2}$.
     2. **Normaliser.** Pour des vecteurs de norme 1,
@@ -60,14 +63,14 @@ def _(is_smoke, np, seed_everything, style_commun):
     SEED = seed_everything(42)
     style_commun()
     config = dict(
-        themes=["Python", "CSS", "cuisine"],
-        dimension=9,                               # 3 mots par thème
-        n_reference=4,                             # textes de référence par thème
-        n_requetes=600 if SMOKE else 30_000,       # requêtes (toutes thèmes confondus)
-        longueur=(0.2, 10.0),                      # facteur de longueur, tiré en échelle log
+        familles=["desserts aux œufs", "boissons chaudes", "pains"],
+        dimension=9,                               # 3 ingrédients typiques par famille
+        n_reference=4,                             # recettes de référence par famille
+        n_a_classer=600 if SMOKE else 30_000,       # recettes à classer (3 familles)
+        longueur=(0.2, 10.0),                      # nombre de parts, tiré en échelle log
         bruit=0.6,
         vocabulaire=50 if SMOKE else 2_000,        # taille du vocabulaire one-hot
-        n_kmeans_par_theme=60 if SMOKE else 2_000,
+        n_kmeans_par_famille=60 if SMOKE else 2_000,
         iterations_kmeans=15,
     )
     rng = np.random.default_rng(SEED)
@@ -77,17 +80,17 @@ def _(is_smoke, np, seed_everything, style_commun):
 
 @app.cell
 def _(config, np):
-    # Profil moyen de chaque thème : ses trois mots fréquents (2), les autres rares (0,3).
+    # Profil moyen de chaque famille : ses trois ingrédients typiques (2), les autres rares (0,3).
     profils = np.full((3, config["dimension"]), 0.3)
     for _j in range(3):
         profils[_j, 3 * _j:3 * _j + 3] = 2.0
 
-    def textes(rng, n_par_theme):
-        """n_par_theme textes par thème : profil bruité (comptages ≥ 0) × longueur aléatoire."""
+    def recettes(rng, n_par_famille):
+        """n_par_famille recettes par famille : profil bruité (quantités ≥ 0) × nombre de parts."""
         _X, _y = [], []
         lo, hi = np.log(config["longueur"][0]), np.log(config["longueur"][1])
         for _j in range(3):
-            for _ in range(n_par_theme):
+            for _ in range(n_par_famille):
                 _L = np.exp(rng.uniform(lo, hi))
                 _v = np.clip(profils[_j] + rng.normal(scale=config["bruit"], size=config["dimension"]), 0, None)
                 if not _v.any():
@@ -112,12 +115,12 @@ def _(config, np):
                     _centres[_j] = X[_c == _j].mean(axis=0)
         return _centres, _c, np.array(_inerties)
 
-    return k_means, normaliser, textes
+    return k_means, normaliser, recettes
 
 
 @app.cell
 def _(np):
-    # --- L’exemple du cours (« Pourquoi ça compte ») : comptages de python, css, matrice, recette
+    # --- L’exemple du cours (« Pourquoi ça compte ») : œufs, citrons, lait, miel
     A = np.array([4, 0, 2, 0.0])
     B = np.array([12, 0, 6, 0.0])
     C = np.array([0, 1, 0, 1.0])
@@ -125,11 +128,11 @@ def _(np):
     def cosinus(u, v):
         return float(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))
 
-    blog = dict(dAB=float(np.linalg.norm(A - B)), dAC=float(np.linalg.norm(A - C)),
+    exemple = dict(dAB=float(np.linalg.norm(A - B)), dAC=float(np.linalg.norm(A - C)),
                 cAB=cosinus(A, B), cAC=cosinus(A, C))
-    print(f"d(A, B) = {blog['dAB']:.3f} ; d(A, C) = {blog['dAC']:.3f} ; "
-          f"cos(A, B) = {blog['cAB']:.3f} ; cos(A, C) = {blog['cAC']:.3f}")
-    return (blog,)
+    print(f"d(A, B) = {exemple['dAB']:.3f} ; d(A, C) = {exemple['dAC']:.3f} ; "
+          f"cos(A, B) = {exemple['cAB']:.3f} ; cos(A, C) = {exemple['cAC']:.3f}")
+    return (exemple,)
 
 
 @app.cell
@@ -141,15 +144,15 @@ def _(mo):
 
 
 @app.cell
-def _(bouton, config, k_means, mo, normaliser, np, rng, textes, time):
+def _(bouton, config, k_means, mo, normaliser, np, rng, recettes, time):
     # En script (make nb MODE=run|smoke), personne ne clique : on lance directement.
     mo.stop(mo.running_in_notebook() and not bouton.value,
             mo.md("*Cliquez sur « Lancer le calcul ».*"))
 
     t0 = time.perf_counter()
-    # --- Expérience 1 : plus proche voisin parmi 12 textes de référence ---
-    R, yR = textes(rng, config["n_reference"])
-    Q, yQ = textes(rng, config["n_requetes"] // 3)
+    # --- Expérience 1 : plus proche voisin parmi 12 recettes de référence ---
+    R, yR = recettes(rng, config["n_reference"])
+    Q, yQ = recettes(rng, config["n_a_classer"] // 3)
     _d2 = (Q * Q).sum(1)[:, None] - 2 * Q @ R.T + (R * R).sum(1)[None, :]   # ‖q − r‖² développé
     voisin_dist = _d2.argmin(axis=1)
     _cos = normaliser(Q) @ normaliser(R).T
@@ -170,11 +173,11 @@ def _(bouton, config, k_means, mo, normaliser, np, rng, textes, time):
     _hors_diag = ~np.eye(_V, dtype=bool)
     onehot = dict(dmin=float(np.sqrt(_D2[_hors_diag].min())), dmax=float(np.sqrt(_D2[_hors_diag].max())),
                   cosmax=float(np.abs(_G[_hors_diag]).max()))
-    # --- Expérience 4 : k-means sur les textes normalisés ---
-    Xk, yk = textes(rng, config["n_kmeans_par_theme"])
+    # --- Expérience 4 : k-means sur les recettes normalisées ---
+    Xk, yk = recettes(rng, config["n_kmeans_par_famille"])
     Xk = normaliser(Xk)
     centres, groupes, inerties = k_means(Xk, 3, config["iterations_kmeans"], rng)
-    # Pureté : part des points dont le groupe a pour thème majoritaire leur propre thème.
+    # Pureté : part des points dont le groupe a pour famille majoritaire leur propre famille.
     _majoritaire = {g: np.bincount(yk[groupes == g], minlength=3).argmax() for g in np.unique(groupes)}
     purete = float(np.mean([_majoritaire[g] == t for g, t in zip(groupes, yk, strict=True)]))
     duree = time.perf_counter() - t0
@@ -216,7 +219,7 @@ def _(SMOKE, inerties, justesse, mo, plt, sauvegarder_figure):
     _noms = list(justesse)
     _ax1.bar(range(len(_noms)), [100 * justesse[n] for n in _noms], color=["#d97706", "#2563eb", "#059669"])
     _ax1.set_xticks(range(len(_noms)), ["distance", "cosinus", "distance\n(normalisés)"])
-    _ax1.set(ylabel="bons thèmes (%)", ylim=(0, 105), title="Plus proche voisin parmi 12 textes")
+    _ax1.set(ylabel="bonnes familles (%)", ylim=(0, 105), title="Plus proche voisin parmi 12 recettes")
     for _i, _n in enumerate(_noms):
         _ax1.text(_i, 100 * justesse[_n] + 1.5, f"{100 * justesse[_n]:.1f} %".replace(".", ","), ha="center")
     _ax2.plot(range(1, len(inerties) + 1), inerties, marker="o")
@@ -229,13 +232,13 @@ def _(SMOKE, inerties, justesse, mo, plt, sauvegarder_figure):
 
 
 @app.cell
-def _(blog, duree, ecart_identite, inerties, justesse, meme_voisin, mo, np, onehot, purete):
+def _(exemple, duree, ecart_identite, inerties, justesse, meme_voisin, mo, np, onehot, purete):
     # --- Bilan : seuils du README, vérifiés aussi en smoke ---
     _echecs = []
-    if abs(blog["dAB"] - np.sqrt(80)) > 1e-12 or abs(blog["dAC"] - np.sqrt(22)) > 1e-12:
-        _echecs.append(f"distances du blog {blog['dAB']:.4f} et {blog['dAC']:.4f} (attendu √80 et √22)")
-    if abs(blog["cAB"] - 1) > 1e-12 or abs(blog["cAC"]) > 1e-12:
-        _echecs.append(f"cosinus du blog {blog['cAB']} et {blog['cAC']} (attendu 1 et 0)")
+    if abs(exemple["dAB"] - np.sqrt(80)) > 1e-12 or abs(exemple["dAC"] - np.sqrt(22)) > 1e-12:
+        _echecs.append(f"distances de l’exemple {exemple['dAB']:.4f} et {exemple['dAC']:.4f} (attendu √80 et √22)")
+    if abs(exemple["cAB"] - 1) > 1e-12 or abs(exemple["cAC"]) > 1e-12:
+        _echecs.append(f"cosinus de l’exemple {exemple['cAB']} et {exemple['cAC']} (attendu 1 et 0)")
     if justesse["cosinus"] < 0.97:
         _echecs.append(f"justesse du cosinus {justesse['cosinus']:.3f} (attendu ≥ 0,97)")
     if justesse["cosinus"] - justesse["distance"] < 0.10:
@@ -251,11 +254,11 @@ def _(blog, duree, ecart_identite, inerties, justesse, meme_voisin, mo, np, oneh
         _echecs.append(f"pureté de k-means {purete:.3f} (attendu ≥ 0,95)")
     if _echecs:
         raise SystemExit("Bilan : ÉCHEC : " + " ; ".join(_echecs))
-    print(f"Bilan : OK (blog √80 ≈ 8,94 et √22 ≈ 4,69, cosinus 1 et 0 ; justesse distance "
+    print(f"Bilan : OK (exemple √80 ≈ 8,94 et √22 ≈ 4,69, cosinus 1 et 0 ; justesse distance "
           f"{justesse['distance']:.3f}, cosinus {justesse['cosinus']:.3f}, "
           f"normalisés {justesse['distance normalisée']:.3f} ; "
           f"one-hot √2 partout ; k-means {inerties[0]:.2f} → {inerties[-1]:.2f}, pureté {purete:.3f} ; {duree:.2f} s)")
-    mo.md(f"**Bilan** : le plus proche voisin trouve le bon thème dans {100 * justesse['distance']:.1f} % des cas "
+    mo.md(f"**Bilan** : le plus proche voisin trouve la bonne famille dans {100 * justesse['distance']:.1f} % des cas "
           f"par la distance, {100 * justesse['cosinus']:.1f} % par le cosinus ; one-hot : toutes les distances valent "
           f"$\\sqrt 2$ ; k-means : inertie de {inerties[0]:.2f} à {inerties[-1]:.2f}, pureté {100 * purete:.1f} %.")
     return

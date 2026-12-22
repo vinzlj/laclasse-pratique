@@ -1,6 +1,6 @@
 # Notebook 50-markov (chapitre 50, chaînes de Markov et équation de Bellman).
 #
-# La chaîne « site » du cours (accueil, catalogue, blog) en numpy : loi π₀Pⁿ par
+# La chaîne du taxi du cours (gare, centre-ville, aéroport) en numpy : loi π₀Pⁿ par
 # np.linalg.matrix_power, distribution invariante par np.linalg.eig sur Pᵀ et par un système
 # linéaire, marche simulée et fréquences de visite ; PageRank par itération sur le petit
 # graphe de liens du cours et sur un graphe aléatoire ; évaluation d’une politique par
@@ -44,7 +44,7 @@ def _(mo):
 
     Cinq expériences :
 
-    1. la chaîne du site (accueil, catalogue, blog) : $\pi_0 P^n$ pour $n = 0$ à $30$, et
+    1. la chaîne du taxi (gare, centre-ville, aéroport) : $\pi_0 P^n$ pour $n = 0$ à $30$, et
        l’invariante $(0{,}4 \,;\, 0{,}4 \,;\, 0{,}2)$ trouvée de deux façons ;
     2. une marche simulée : les fréquences de visite tendent vers l’invariante ;
     3. PageRank par itération $r \leftarrow rG$, sur les quatre pages du cours puis sur un
@@ -85,7 +85,7 @@ def _(bouton, config, mo, np, rng, time):
             mo.md("*Cliquez sur « Lancer le calcul ».*"))
     t0 = time.perf_counter()
 
-    # 1. La chaîne du site : 0 accueil, 1 catalogue, 2 blog
+    # 1. La chaîne du taxi : 0 gare, 1 centre-ville, 2 aéroport
     P = np.array([[0.0, 0.7, 0.3], [0.8, 0.0, 0.2], [0.4, 0.6, 0.0]])
     pi0 = np.array([1.0, 0.0, 0.0])
     lois = np.array([pi0 @ np.linalg.matrix_power(P, n) for n in range(31)])
@@ -172,9 +172,9 @@ def _(bouton, config, mo, np, rng, time):
 
     # 5. Chaîne de lettres estimée sur un court texte (écrit pour ce notebook, aucune donnée externe)
     texte = (
-        "une chaine de markov oublie le passe et ne garde que le present le visiteur passe de page "
-        "en page le serveur passe de calme a charge la meteo passe du soleil a la pluie et chaque "
-        "fois la question est la meme quelle est la probabilite de la suite quand on connait le "
+        "une chaine de markov oublie le passe et ne garde que le present le taxi passe de la gare "
+        "au centre la circulation passe de fluide a encombree la meteo passe du soleil a la pluie "
+        "et chaque fois la question est la meme quelle est la probabilite de la suite quand on connait le "
         "present on compte les paires de lettres qui se suivent dans un texte on divise par le "
         "nombre de departs et on obtient une matrice de transition dont chaque ligne fait un "
         "quelques lignes suffisent pour que la chaine produise des mots presque francais"
@@ -233,12 +233,12 @@ def _(sp):
 def _(SMOKE, checkpoints, ecarts_glacier, frequences, lois, mo, np, pi_sys, plt, r4, sauvegarder_figure):
     # --- Figure, sauvegardée dans figures/ (suffixe -smoke en mode smoke) ---
     fig, axes = plt.subplots(2, 2, figsize=(11, 7.5))
-    noms = ["accueil", "catalogue", "blog"]
+    noms = ["gare", "centre-ville", "aéroport"]
     ax = axes[0, 0]
     for _j in range(3):
         ax.plot(lois[:, _j], marker="o", ms=3, label=noms[_j])
         ax.axhline(pi_sys[_j], color="gray", linestyle=":", lw=1)
-    ax.set(title="Loi πₙ = π₀Pⁿ depuis l’accueil", xlabel="n (clics)", ylabel="probabilité")
+    ax.set(title="Loi πₙ = π₀Pⁿ depuis la gare", xlabel="n (courses)", ylabel="probabilité")
     ax.legend(fontsize=8)
     ax = axes[0, 1]
     for _j in range(3):

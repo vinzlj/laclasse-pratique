@@ -40,14 +40,15 @@ def _(mo):
     1. **Maximum de vraisemblance** : sur 200 lancers d’une pièce de paramètre $p = 0{,}3$,
        la log-vraisemblance $\ell(p) = k \ln p + (n - k) \ln(1 - p)$, calculée sur une grille,
        culmine en $\frac{k}{n}$ (sections 1 et 2).
-    2. **Conjugaison Bêta-Bernoulli** : partir de $\text{Bêta}(2 \,;\, 18)$ (taux habituel 10 %)
-       et ajouter les clics un par un ; la moyenne a posteriori $\frac{a + k}{a + b + n}$ rejoint
-       la fréquence observée (section 3). La densité est écrite avec `math.lgamma`, sans scipy.
+    2. **Conjugaison Bêta-Bernoulli** : les godets du cours, a priori
+       $\text{Bêta}(2 \,;\, 18)$ (une graine sur dix ne lève pas d’habitude), puis ajouter les
+       godets un par un ; la moyenne a posteriori $\frac{a + k}{a + b + n}$ rejoint la fréquence
+       observée (section 3). La densité est écrite avec `math.lgamma`, sans scipy.
     3. **Biais de $\hat\sigma^2$** : pour $n = 5$, la moyenne de $\frac{1}{n}\sum (x_i - \bar x)^2$
        sur de nombreux échantillons vaut environ $\frac{4}{5}\sigma^2$ (section 5).
     4. **Intervalle de confiance** : $\bar x \pm 1{,}96\,\frac{\sigma}{\sqrt n}$ contient $\mu$
        dans environ 95 % des échantillons (section 6).
-    5. **Bootstrap** de la moyenne et de la médiane de dix temps de réponse (section 6).
+    5. **Bootstrap** de la moyenne et de la médiane des dix tomates du cours (section 6).
     6. **Hoeffding** : la fréquence des écarts $|\hat R - R| > \gamma$ reste sous
        $2e^{-2N\gamma^2}$ (section 7).
     7. **Effondrement** d’une gaussienne réestimée par maximum de vraisemblance, génération
@@ -95,15 +96,15 @@ def _(bouton, config, math, mo, np, rng, time):
     ell = k * np.log(grille) + (n - k) * np.log(1 - grille)
     p_grille = float(grille[np.argmax(ell)])
 
-    # 2. Conjugaison Bêta-Bernoulli : a priori Bêta(2 ; 18), puis des clics de taux 0,3
+    # 2. Conjugaison Bêta-Bernoulli : a priori Bêta(2 ; 18), godets vides avec la probabilité 0,3
     def densite_beta(p, a, b):
         log_c = math.lgamma(a + b) - math.lgamma(a) - math.lgamma(b)
         return np.exp(log_c + (a - 1) * np.log(p) + (b - 1) * np.log(1 - p))
 
-    clics = rng.random(500) < 0.3
+    vides = rng.random(500) < 0.3
     a0, b0 = 2, 18
-    cumul = np.cumsum(clics)
-    nb = np.arange(1, clics.size + 1)
+    cumul = np.cumsum(vides)
+    nb = np.arange(1, vides.size + 1)
     moyennes_post = (a0 + cumul) / (a0 + b0 + nb)
     aire_beta = float(np.sum(densite_beta(grille, a0 + cumul[-1], b0 + nb[-1] - cumul[-1])) * (grille[1] - grille[0]))
 
@@ -117,7 +118,7 @@ def _(bouton, config, math, mo, np, rng, time):
     xbar = mesures.mean(axis=1)
     couverture = float(np.mean(np.abs(xbar - 200) <= 1.96 * 50 / 5))
 
-    # 5. Bootstrap de dix temps de réponse
+    # 5. Bootstrap des dix tomates du cours (masses en g)
     donnees = np.array([120, 95, 140, 310, 105, 130, 98, 115, 160, 125], dtype=float)
     idx = rng.integers(0, donnees.size, (config["B"], donnees.size))
     boot_moy = donnees[idx].mean(axis=1)
@@ -148,7 +149,7 @@ def _(bouton, config, math, mo, np, rng, time):
     med_sb = effondrement(1)
     duree = time.perf_counter() - t0
     print(f"1. k = {k} sur n = {n} : maximum de la grille en {p_grille:.3f}, k/n = {k / n:.3f}")
-    print(f"2. a posteriori après 500 clics : moyenne {moyennes_post[-1]:.4f}, "
+    print(f"2. a posteriori après 500 godets : moyenne {moyennes_post[-1]:.4f}, "
           f"fréquence {cumul[-1] / 500:.4f}, aire {aire_beta:.4f}")
     print(f"3. 𝔼[σ̂²] ≈ {rapport_biais:.4f} (attendu 0,8), 𝔼[s²] ≈ {rapport_sans_biais:.4f} (attendu 1)")
     print(f"4. couverture de l’intervalle à 95 % : {couverture:.4f}")
@@ -188,9 +189,9 @@ def _(SMOKE, config, ell, grille, k, med_mv, med_sb, mo, moyennes_post, n, nb, n
     axes[0].set(ylim=(ell.max() - 40, ell.max() + 3), xlabel="p", ylabel="ℓ(p)",
                 title=f"Log-vraisemblance, {k} succès sur {n}")
     axes[1].plot(nb, moyennes_post, label="moyenne a posteriori")
-    axes[1].axhline(0.3, linestyle="--", color="gray", label="taux réel 0,3")
+    axes[1].axhline(0.3, linestyle="--", color="gray", label="part réelle 0,3")
     axes[1].axhline(0.1, linestyle=":", color="gray", label="moyenne a priori 0,1")
-    axes[1].set(xlabel="nombre d’affichages", ylabel="taux estimé", title="Bêta(2 ; 18) mise à jour")
+    axes[1].set(xlabel="nombre de godets", ylabel="part estimée de godets vides", title="Bêta(2 ; 18) mise à jour")
     axes[1].legend(fontsize=8)
     g = np.arange(config["generations"] + 1)
     axes[2].semilogy(g, med_mv, label="division par n")

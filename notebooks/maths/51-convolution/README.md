@@ -22,7 +22,7 @@
 ## Résultat attendu
 
 - Corrélation à la main contre `np.correlate`, et contre `np.convolve` avec le noyau retourné : écart maximal **≤ 10⁻¹²** sur 5 000 couples (signal, noyau) tirés au hasard (mesuré : 3,6 × 10⁻¹⁵).
-- Exemple du cours, signal $(0, 0, 1, 3, 2, 0, 0, 0, 0)$ et noyau $(1, 0, -1)$ : corrélation $(-1, -3, -1, 3, 2, 0, 0)$, convolution $(1, 3, 1, -3, -2, 0, 0)$ ; ventes $(120, 90, 150, 60, 180)$ : moyennes $(120, 100, 130)$.
+- Exemple du cours, signal $(0, 0, 1, 3, 2, 0, 0, 0, 0)$ et noyau $(1, 0, -1)$ : corrélation $(-1, -3, -1, 3, 2, 0, 0)$, convolution $(1, 3, 1, -3, -2, 0, 0)$ ; consommations d’eau $(120, 90, 150, 60, 180)$ litres : moyennes glissantes sur trois jours $(120, 100, 130)$ litres.
 - Moyenne glissante sur 21 points d’une sinusoïde bruitée : erreur quadratique divisée par au moins 3 (mesuré : 0,513 → 0,111).
 - Image de 64 pixels, noyau 3 : sorties de **62, 64 et 32** pixels ($p = 0$ ; $p = 1$ ; $p = 1$ et $s = 2$). Bord vertical $6 \times 6$ et noyau de Prewitt : carte de colonnes $0, 3, 3, 0$. Sobel x sur le carré (0,2 et 0,9) : maximum $4 \times 0{,}7 = 2{,}8$. Sur une zone uniforme de 0,2 : 0,2 pour les flous et la netteté, 0 pour Sobel et le laplacien.
 - $T x = (5, 3, 5)$ pour $w = (\frac{1}{4}, \frac{1}{2}, \frac{1}{4})$ et $x = (4, 8, 0, 4, 12)$.

@@ -1,10 +1,10 @@
 # Notebook 41-descente-gradient (chapitre 41, Optimisation : descente de gradient, SGD,
 # conditionnement, flots, contraintes).
 #
-# La descente de gradient sur la perte de l’ouverture du chapitre (trois mesures de
-# chargement de page) pour une gamme de pas : nombre de pas, rebonds, explosion au-delà du
-# pas critique ; le bruit du gradient de mini-lot en 1/√B sur des données générées ; le
-# momentum contre la descente simple sur la vallée ½(x² + κy²).
+# La descente de gradient sur la perte de l’ouverture du chapitre (trois balades, durée annoncée
+# par le guide et durée réelle) pour une gamme de pas : nombre de pas, rebonds, explosion
+# au-delà du pas critique ; le bruit du gradient de mini-lot en 1/√B sur des données générées ;
+# le momentum contre la descente simple sur la vallée ½(x² + κy²).
 #
 #   make nb NUM=41              → éditeur marimo (bouton « Lancer le calcul »)
 #   make nb NUM=41 MODE=run     → script complet

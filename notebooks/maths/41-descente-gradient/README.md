@@ -37,6 +37,6 @@ Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure
 
 ## Questions de réflexion
 
-1. Centrez les poids (modèle $t \approx a(p - 2) + b$) : que devient la hessienne, et combien de pas faut-il alors avec le meilleur pas fixe ?
+1. Centrez les durées annoncées (modèle $t \approx a(p - 2) + b$, section 4 du cours) : que devient la hessienne, et combien de pas faut-il alors avec le meilleur pas fixe ?
 2. Recommencez la mesure du bruit au minimum de la perte des 2 000 points : le gradient complet y est nul ; le bruit du mini-lot l’est-il aussi ?
 3. Avec μ = 0,9 et η = 0,01 sur la vallée, la descente converge-t-elle plus vite qu’avec μ = 0,36 et η = 0,16 ? Pourquoi ?

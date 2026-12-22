@@ -26,7 +26,7 @@ Mesurer la perte d’un petit modèle de langage par caractères, en bits par ca
 - Bigrammes au meilleur lissage : **au plus 3 bits** par caractère (mesuré : 2,495 bits, perplexité 5,64 en complet avec $\alpha \approx 0{,}089$ ; 2,515 bits en smoke) ; l’ordre bigrammes < unigrammes < uniforme est exigé.
 - $H(p, q) - H(p) - D_{\mathrm{KL}}(p \,\|\, q)$ nul à $10^{-12}$ près (mesuré : $2{,}5 \times 10^{-16}$), avec $D_{\mathrm{KL}}(p \,\|\, q) \approx 0{,}150$ bit.
 - Les deux sens de la KL entre la loi des caractères et la loi uniforme diffèrent d’au moins 0,05 bit (mesuré : 0,631 et 0,777 bit).
-- sympy vérifie l’exemple météo du cours ($H(p) = \frac{3}{2}$, $H(p, q) = \frac{7}{4}$, KL $= \frac{1}{4}$ bit) et la perplexité 4 du modèle A de l’ouverture.
+- sympy vérifie l’exemple météo du cours ($H(p) = \frac{3}{2}$, $H(p, q) = \frac{7}{4}$, KL $= \frac{1}{4}$ bit) et la perplexité 4 du clavier A de l’ouverture.
 
 Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure : `figures/entropie-croisee.png` (perte des bigrammes selon $\alpha$, avec les deux autres modèles en repère).
 

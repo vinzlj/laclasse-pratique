@@ -24,7 +24,7 @@ Retrouver par la simulation les résultats du chapitre 45 : l’erreur de Monte-
 Run complet (seuils vérifiés aussi en smoke) :
 
 - **π par fléchettes**, 100 simulations d’un million de fléchettes : la marge à 95 % $1{,}96 \times 1{,}642/\sqrt{n}$ contient l’erreur dans **95 %** des cas (seuil : au moins 85 %), et la pente de l’erreur moyenne en échelles logarithmiques vaut **−0,50** (seuil : entre −0,65 et −0,35).
-- **Transformée inverse**, un million de tirages $-200 \ln(1 - U)$ : moyenne 199,8 (écart toléré 2) ; 99ᵉ centile estimé **920,9** pour une valeur exacte $-200 \ln 0{,}01 \approx 921{,}0$ (écart toléré 3 %) ; 1,00 % des tirages au-delà.
+- **Transformée inverse**, un million d’écarts entre deux clients tirés par $-200 \ln(1 - U)$ : moyenne 199,8 s (écart toléré 2 s) ; 99ᵉ centile estimé **920,9 s** pour une valeur exacte $-200 \ln 0{,}01 \approx 921{,}0$ s (écart toléré 3 %) ; 1,00 % des tirages au-delà.
 - **$P(Z > 3) \approx 0{,}00135$**, 1 000 estimations de 10 000 tirages : erreur relative 27,6 % en tirage direct, **1,8 %** avec $q = \mathcal{N}(3 \,;\, 1)$ ; variance divisée par **226** (valeur théorique ≈ 218, seuil : entre 120 et 400).
 - **Mélange** $0{,}7\,\mathcal{N}(0 \,;\, 1) + 0{,}3\,\mathcal{N}(4 \,;\, 1)$ : moyenne 1,20, variance **4,35** (exacte 4,36) ; combinaison $0{,}7\,X_1 + 0{,}3\,X_2$ : moyenne 1,20, variance **0,58**.
 - **Gradient de $\mathbb{E}[z^2]$ en $\mu$**, $z \sim \mathcal{N}(1 \,;\, 2^2)$, valeur exacte 2 : la réparamétrisation donne 2,00 avec une variance par tirage de **16** ($4\sigma^2$) ; l’astuce du logarithme donne aussi 2,00, mais avec une variance de **74,4** (exacte 74,25) ; avec une ligne de base égale à $\mathbb{E}[z^2] = 5$, elle descend à 48,1.
@@ -36,7 +36,7 @@ Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure
 ## Ce qu’il faut observer
 
 - Sur le graphique de π, les erreurs des simulations zigzaguent, mais restent presque toutes sous la droite de la marge, de pente −1/2 : cent fois plus de fléchettes pour un chiffre de plus.
-- L’histogramme des temps tirés épouse la densité exponentielle : la transformée inverse ne fait qu’appliquer $F^{-1}$ à des uniformes.
+- L’histogramme des écarts tirés épouse la densité exponentielle : la transformée inverse ne fait qu’appliquer $F^{-1}$ à des uniformes.
 - L’histogramme des particules de Langevin a deux bosses, dans les proportions du mélange ; sans le bruit, toutes les particules seraient restées dans la petite bosse de droite, la plus proche du départ.
 
 ## Questions de réflexion

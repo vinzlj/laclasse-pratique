@@ -21,7 +21,7 @@ Manipuler une matrice de transition en numpy : calculer la loi $\pi_0 P^n$ avec 
 
 ## Résultat attendu
 
-- Chaîne du site : $\pi_2 = (0{,}68 \,;\, 0{,}18 \,;\, 0{,}14)$ exactement, $\pi_{10} \approx (0{,}4206 \,;\, 0{,}3833 \,;\, 0{,}1961)$, invariante $(0{,}4 \,;\, 0{,}4 \,;\, 0{,}2)$ par les deux méthodes à **10⁻¹² près**, $\pi_{30}$ à moins de **10⁻³** de l’invariante ; le plus grand module des autres valeurs propres vaut $\frac{1}{2} + \frac{\sqrt{5}}{10} \approx 0{,}7236$.
+- Chaîne du taxi (gare, centre-ville, aéroport) : $\pi_2 = (0{,}68 \,;\, 0{,}18 \,;\, 0{,}14)$ exactement, $\pi_{10} \approx (0{,}4206 \,;\, 0{,}3833 \,;\, 0{,}1961)$, invariante $(0{,}4 \,;\, 0{,}4 \,;\, 0{,}2)$ par les deux méthodes à **10⁻¹² près**, $\pi_{30}$ à moins de **10⁻³** de l’invariante ; le plus grand module des autres valeurs propres vaut $\frac{1}{2} + \frac{\sqrt{5}}{10} \approx 0{,}7236$.
 - Marche simulée : fréquences de visite à moins de **0,01** de l’invariante après 200 000 pas (mesuré : 0,0007) ; **0,03** en smoke, 20 000 pas (mesuré : 0,0017).
 - PageRank des quatre pages du cours ($d = 0{,}85$) : $(0{,}3725 \,;\, 0{,}1958 \,;\, 0{,}3941 \,;\, 0{,}0375)$, égal à la valeur exacte de sympy à **10⁻⁹ près** ; sur un graphe aléatoire de 500 pages (quelques-unes sans lien sortant), l’itération rejoint la résolution directe à 10⁻⁹ près (mesuré : 41 itérations, écart 2 × 10⁻¹⁴).
 - Grille $2 \times 3$ du cours, $\gamma = 0{,}9$ : $V = (0{,}81 \,;\, 0{,}9 \,;\, 1 \,;\, 0{,}9 \,;\, 1 \,;\, 0)$, atteint en **3 balayages au plus**. Glacier de la section 7 : $V = (7{,}1875 \,;\, 5{,}625)$ ; à chaque balayage, le plus grand écart à $V$ est multiplié par **0,9 au plus** (237 balayages pour descendre sous 10⁻¹⁰).
@@ -33,7 +33,7 @@ Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure
 ## Ce qu’il faut observer
 
 - Les trois probabilités oscillent autour de l’invariante avant de s’y caler : les valeurs propres $-0{,}276$ et $-0{,}724$ sont négatives.
-- Les fréquences de visite convergent beaucoup plus lentement que la loi $\pi_n$ : il faut des milliers de pas pour deux chiffres justes, contre une vingtaine de clics pour la loi.
+- Les fréquences de visite convergent beaucoup plus lentement que la loi $\pi_n$ : il faut des milliers de pas pour deux chiffres justes, contre une vingtaine de courses pour la loi.
 - L’écart de l’itération de Bellman décroît exactement comme $0{,}9^k$ : une droite sur l’échelle logarithmique.
 - Le texte généré « ressemble » à du français par ses paires de lettres, sans aucun mot : une chaîne d’ordre 1 ne voit qu’une lettre en arrière.
 

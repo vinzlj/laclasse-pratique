@@ -1,6 +1,6 @@
 # Notebook 32-tenseurs (chapitre 32, Matrices, produit matriciel, tenseurs et broadcasting).
 #
-# Les opérations du chapitre en numpy : le produit de la boutique (commandes @ tarifs), la
+# Les opérations du chapitre en numpy : le produit des courses au marché (achats @ tarifs), la
 # règle des dimensions, l’ordre des produits et leur coût, @ contre * (produit terme à terme),
 # la transposée d’un produit, le broadcasting (le cas utile, l’erreur, le piège silencieux),
 # une couche dense sur un lot et une matrice orthogonale qui conserve les longueurs.
@@ -36,8 +36,8 @@ def _(mo):
     **Chapitre 32, sections 3 à 8.** Avant chaque calcul, écrivez la forme attendue du résultat ;
     le notebook la vérifie par un `assert`. Six expériences :
 
-    1. **La boutique.** Quantités $(3, 2)$ `@` tarifs $(2, 2)$ donne un tableau $(3, 2)$ :
-       montant et poids de chaque commande.
+    1. **Les courses au marché.** Quantités $(3, 2)$ `@` tarifs $(2, 2)$ donne un tableau
+       $(3, 2)$ : montant et poids du sac de chaque voisin.
     2. **L’ordre des produits.** $(AB)\mathbf{x} = A(B\mathbf{x})$ par associativité, mais le
        premier coûte $n^3 + n^2$ multiplications et le second $2n^2$.
     3. **`@` contre `*`.** Le produit matriciel $AB$ et le produit terme à terme $A \odot B$
@@ -71,21 +71,21 @@ def _(is_smoke, np, seed_everything, style_commun):
 
 @app.cell
 def _(np):
-    # --- Expérience 1 : la boutique (« Pourquoi ça compte ») ---
-    commandes = np.array([[2, 1],      # Alice : 2 t-shirts, 1 mug
-                          [0, 3],      # Bob : 3 mugs
-                          [1, 2]])     # Chloé : 1 t-shirt, 2 mugs
-    tarifs = np.array([[15, 0.2],      # t-shirt : 15 €, 0,2 kg
-                       [8, 0.4]])      # mug : 8 €, 0,4 kg
-    boutique = commandes @ tarifs
-    assert boutique.shape == (3, 2)
-    print("commandes @ tarifs =\n", boutique)
+    # --- Expérience 1 : les courses au marché (« Pourquoi ça compte ») ---
+    achats = np.array([[2, 1],      # Alice : 2 bougies, 1 pot de miel
+                       [0, 3],      # Bob : 3 pots
+                       [1, 2]])     # Chloé : 1 bougie, 2 pots
+    tarifs = np.array([[15, 0.2],      # bougie : 15 €, 0,2 kg
+                       [8, 0.4]])      # pot de miel : 8 €, 0,4 kg
+    courses = achats @ tarifs
+    assert courses.shape == (3, 2)
+    print("achats @ tarifs =\n", courses)
     try:
-        tarifs @ commandes             # (2, 2) @ (3, 2) : dimensions intérieures 2 et 3
+        tarifs @ achats             # (2, 2) @ (3, 2) : dimensions intérieures 2 et 3
     except ValueError as _e:
         erreur_ordre = str(_e)
-    print("tarifs @ commandes :", erreur_ordre)
-    return boutique, erreur_ordre
+    print("tarifs @ achats :", erreur_ordre)
+    return courses, erreur_ordre
 
 
 @app.cell
@@ -229,14 +229,14 @@ def _(SMOKE, config, mo, np, plt, sauvegarder_figure, table):
 
 
 @app.cell
-def _(boutique, config, couche, duree, erreur_broadcast, erreur_ordre, mo, np, ordre, orthogonale,
+def _(courses, config, couche, duree, erreur_broadcast, erreur_ordre, mo, np, ordre, orthogonale,
       piege, produits, table, transposee):
     # --- Bilan : seuils du README, vérifiés aussi en smoke ---
     _echecs = []
-    if not np.allclose(boutique, [[38, 0.8], [24, 1.2], [31, 1.0]], atol=1e-12):
-        _echecs.append(f"boutique {boutique.tolist()} (attendu 38 € 0,8 kg ; 24 € 1,2 kg ; 31 € 1 kg)")
+    if not np.allclose(courses, [[38, 0.8], [24, 1.2], [31, 1.0]], atol=1e-12):
+        _echecs.append(f"courses {courses.tolist()} (attendu 38 € 0,8 kg ; 24 € 1,2 kg ; 31 € 1 kg)")
     if "mismatch" not in erreur_ordre:
-        _echecs.append(f"tarifs @ commandes aurait dû échouer : {erreur_ordre}")
+        _echecs.append(f"tarifs @ achats aurait dû échouer : {erreur_ordre}")
     if ordre["ecart"] > 1e-10:
         _echecs.append(f"(AB)x et A(Bx) diffèrent : écart relatif {ordre['ecart']:.1e}")
     if ordre["mult_gauche"] < 100 * ordre["mult_droite"]:
@@ -260,7 +260,7 @@ def _(boutique, config, couche, duree, erreur_broadcast, erreur_ordre, mo, np, o
         _echecs.append(f"matrice orthogonale : {orthogonale}")
     if _echecs:
         raise SystemExit("Bilan : ÉCHEC : " + " ; ".join(_echecs))
-    print(f"Bilan : OK (boutique 38/0,8, 24/1,2, 31/1 ; (AB)x = A(Bx) à {ordre['ecart']:.0e} près, "
+    print(f"Bilan : OK (courses 38/0,8, 24/1,2, 31/1 ; (AB)x = A(Bx) à {ordre['ecart']:.0e} près, "
           f"{ordre['mult_gauche'] // ordre['mult_droite']} fois plus de multiplications ; @ et * ; (AB)ᵀ = BᵀAᵀ ; "
           f"broadcasting (3, 4), erreur et piège (40, 40) ; couche {couche['forme']}, 100 480 paramètres ; "
           f"QᵀQ = I ; {duree:.2f} s)")

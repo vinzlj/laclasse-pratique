@@ -104,7 +104,7 @@ def _(bouton, config, mo, np, rng, sliding_window_view, time):
         ecart_conv = max(ecart_conv, float(np.abs(correlation(x, w[::-1]) - np.convolve(x, w, "valid")).max()))
     exemple = correlation(np.array([0, 0, 1, 3, 2, 0, 0, 0, 0]), np.array([1, 0, -1]))
     exemple_conv = np.convolve([0, 0, 1, 3, 2, 0, 0, 0, 0], [1, 0, -1], "valid")
-    ventes = correlation(np.array([120, 90, 150, 60, 180.0]), np.full(3, 1 / 3))
+    eau_litres = correlation(np.array([120, 90, 150, 60, 180.0]), np.full(3, 1 / 3))
 
     # 2. Moyenne glissante d’un signal bruité
     t = np.arange(config["n_signal"])
@@ -171,14 +171,14 @@ def _(bouton, config, mo, np, rng, sliding_window_view, time):
     print(f"Calcul : {duree:.2f} s")
     print(f"1. écarts à numpy : corrélation {ecart_corr:.1e}, convolution {ecart_conv:.1e} ; "
           f"exemple (1, 0, −1) : {exemple.tolist()} ; np.convolve : {exemple_conv.tolist()} ; "
-          f"ventes {ventes.round(6).tolist()}")
+          f"eau (moyennes glissantes, L) {eau_litres.round(6).tolist()}")
     print(f"2. erreur quadratique : bruité {err_bruite:.3f}, lissé sur {k_lisse} points {err_lisse:.3f}")
     print(f"3. tailles 64, k = 3 : {tailles} ; Sobel x max {sobel_max:.3f} ; zone unie 0,2 : {zone_unie}")
     print(f"4. T x = {Tx.tolist()}")
     print(f"5. équivariance (pas 1) : écart {ecart_equi:.1e} ; pas 2, décalages 0, 1, 2 : {pas2}")
     print(f"6. deux dés × 36 : {(loi * 36).round(6).tolist()}")
     return (bord, bruite, centre, duree, ecart_conv, ecart_corr, ecart_equi, exemple, exemple_conv, img, k_lisse,
-            lisse, loi, pas2, prewitt, propre, sobel_max, sorties, tailles, Tx, ventes, zone_unie, err_bruite,
+            lisse, loi, pas2, prewitt, propre, sobel_max, sorties, tailles, Tx, eau_litres, zone_unie, err_bruite,
             err_lisse)
 
 
@@ -234,15 +234,15 @@ def _(SMOKE, bruite, centre, img, k_lisse, lisse, loi, mo, np, plt, propre, sauv
 
 @app.cell
 def _(Tx, duree, ecart_conv, ecart_corr, ecart_equi, err_bruite, err_lisse, exemple, exemple_conv, loi, mo, np,
-      pas2, prewitt, sobel_max, tailles, ventes, zone_unie):
+      pas2, prewitt, sobel_max, tailles, eau_litres, zone_unie):
     # --- Bilan : seuils chiffrés du README, vérifiés aussi en smoke (calculs exacts ou presque) ---
     echecs = []
     if max(ecart_corr, ecart_conv) > 1e-12:
         echecs.append(f"écart à numpy {max(ecart_corr, ecart_conv):.1e}")
     if exemple.tolist() != [-1, -3, -1, 3, 2, 0, 0] or exemple_conv.tolist() != [1, 3, 1, -3, -2, 0, 0]:
         echecs.append(f"exemple (1, 0, −1) : {exemple.tolist()} / {exemple_conv.tolist()}")
-    if not np.allclose(ventes, [120, 100, 130]):
-        echecs.append(f"ventes {ventes}")
+    if not np.allclose(eau_litres, [120, 100, 130]):
+        echecs.append(f"eau {eau_litres}")
     if err_lisse > err_bruite / 3:
         echecs.append(f"lissage insuffisant : {err_lisse:.3f} contre {err_bruite:.3f}")
     if tailles != {(0, 1): 62, (1, 1): 64, (1, 2): 32}:

@@ -32,8 +32,9 @@ def _(mo):
     mo.md(r"""
     # Moyenne mobile exponentielle : une suite arithmético-géométrique
 
-    **Chapitre 11, section 6.** Un tableau de bord lisse un temps de réponse bruité, autour
-    de 200 ms, en gardant une seule valeur mise à jour à chaque mesure $x_t$ :
+    **Chapitre 11, section 6.** Comme le relevé du compteur d’eau du cours, on lisse une
+    consommation quotidienne bruitée, autour de 200 litres, en gardant une seule valeur mise à
+    jour à chaque relevé $x_t$ (un pas par jour) :
 
     $$m_t = \beta\, m_{t-1} + (1 - \beta)\, x_t, \qquad m_0 = 0.$$
 
@@ -57,10 +58,10 @@ def _(is_smoke, np, seed_everything, style_commun):
     SEED = seed_everything(42)
     style_commun()
     config = dict(
-        n_pas=120 if SMOKE else 400,      # nombre de mesures
+        n_pas=120 if SMOKE else 400,      # nombre de relevés (jours)
         n_tirages=50 if SMOKE else 2_000,  # signaux bruités pour l’erreur moyenne
-        niveau=200.0,                      # niveau du signal (ms)
-        ecart_type=40.0,                   # bruit gaussien (ms)
+        niveau=200.0,                      # consommation moyenne (L par jour)
+        ecart_type=40.0,                   # bruit gaussien (L)
         betas=(0.5, 0.9, 0.99),
     )
     rng = np.random.default_rng(SEED)
@@ -121,7 +122,7 @@ def _(bouton, config, mo, np, rng, time):
     duree = time.perf_counter() - t0
     print(f"Calcul : {duree:.2f} s")
     print(f"Signal constant : écart boucle/formule {ecart_formule:.1e}, écart corrigé/niveau {ecart_corrige:.1e}")
-    print(f"β = 0,9, 10 premiers pas : erreur moyenne {err_brute:.1f} ms sans correction, {err_corrigee:.1f} ms avec")
+    print(f"β = 0,9, 10 premiers pas : erreur moyenne {err_brute:.1f} L sans correction, {err_corrigee:.1f} L avec")
     print("Demi-vies : " + ", ".join(f"β = {_b} : {_k} pas" for _b, _k in demi_vies.items()))
     print("Tableau β = 0,9 : " + " ; ".join(f"0,9^{_k} = {0.9**_k:.3f}" for _k in range(5, 9)))
     return demi_vies, duree, ecart_corrige, ecart_formule, err_brute, err_corrigee, exemple, lisses, t
@@ -147,11 +148,11 @@ def _(sp):
 def _(SMOKE, config, exemple, lisses, mo, plt, sauvegarder_figure, t):
     # --- Figure : le signal bruité et ses trois moyennes mobiles ---
     fig, ax = plt.subplots(figsize=(10, 4))
-    ax.plot(t[1:], exemple, ".", ms=3, color="0.6", label="mesures")
+    ax.plot(t[1:], exemple, ".", ms=3, color="0.6", label="relevés")
     for _b, _m in lisses.items():
         ax.plot(t, _m, lw=2, label=f"β = {str(_b).replace('.', ',')}")
     ax.axhline(config["niveau"], color="k", lw=1, ls="--")
-    ax.set(xlabel="pas t", ylabel="temps de réponse (ms)", title="Moyenne mobile exponentielle partie de 0")
+    ax.set(xlabel="jour t", ylabel="consommation d’eau (L)", title="Moyenne mobile exponentielle partie de 0")
     ax.legend(loc="lower right")
     _nom = "moyenne-mobile-smoke" if SMOKE else "moyenne-mobile"
     chemins = sauvegarder_figure(fig, _nom, mo.notebook_dir() / "figures")
@@ -169,18 +170,18 @@ def _(demi_vies, duree, ecart_corrige, ecart_formule, err_brute, err_corrigee, m
     if ecart_corrige > 1e-9:
         echecs.append(f"écart corrigé/niveau {ecart_corrige:.1e} (attendu ≤ 1e-9)")
     if not err_corrigee < err_brute / 3:
-        echecs.append(f"correction insuffisante : {err_corrigee:.1f} contre {err_brute:.1f} ms")
+        echecs.append(f"correction insuffisante : {err_corrigee:.1f} contre {err_brute:.1f} L")
     attendues = {0.5: 1, 0.9: 7, 0.99: 69, 0.996: 173}
     for _b, _k in attendues.items():
         if demi_vies[_b] != _k:
             echecs.append(f"demi-vie pour β = {_b} : {demi_vies[_b]} (attendue {_k})")
     if echecs:
         raise SystemExit("Bilan : ÉCHEC : " + " ; ".join(echecs))
-    print(f"Bilan : OK (formule fermée exacte, erreur des 10 premiers pas {err_brute:.1f} → {err_corrigee:.1f} ms "
+    print(f"Bilan : OK (formule fermée exacte, erreur des 10 premiers pas {err_brute:.1f} → {err_corrigee:.1f} L "
           f"avec la correction, demi-vies 1, 7, 69 et 173 pas, {duree:.2f} s)")
     _fr = lambda v: f"{v:.1f}".replace(".", ",")  # noqa: E731
-    mo.md(f"**Bilan** : sur les 10 premiers pas, l’erreur moyenne passe de {_fr(err_brute)} ms à "
-          f"{_fr(err_corrigee)} ms avec la correction de biais. Demi-vies : 1 pas pour β = 0,5, "
+    mo.md(f"**Bilan** : sur les 10 premiers pas, l’erreur moyenne passe de {_fr(err_brute)} L à "
+          f"{_fr(err_corrigee)} L avec la correction de biais. Demi-vies : 1 pas pour β = 0,5, "
           "7 pour 0,9, 69 pour 0,99, 173 pour 0,996.")
     return
 

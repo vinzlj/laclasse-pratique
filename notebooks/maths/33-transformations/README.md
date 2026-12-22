@@ -34,7 +34,7 @@ Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure
 ## Ce qu’il faut observer
 
 - Dans numpy, on range souvent les points **en lignes** ; l’image de tous les points s’écrit alors `P @ A.T`, et non `A @ P`.
-- Le calcul flottant de $\cos(\pi/2)$ donne $6{,}1 \times 10^{-17}$ au lieu de 0 : c’est le même nombre que le navigateur affiche parfois dans `matrix(…)`.
+- Le calcul flottant de $\cos(\pi/2)$ donne $6{,}1 \times 10^{-17}$ au lieu de 0 : une erreur d’arrondi minuscule, que tout programme qui calcule une rotation en flottants peut afficher (chapitre 48).
 - Le signe de l’aire orientée suit celui du déterminant : la symétrie retourne la maison.
 
 ## Questions de réflexion

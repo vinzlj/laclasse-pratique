@@ -183,9 +183,9 @@ def _(sp):
     _D = sp.nsimplify(sum(_a * _log2(_a / _b) for _a, _b in zip(_p, _q, strict=True)))
     assert (_H, _Hpq, _D) == (sp.Rational(3, 2), sp.Rational(7, 4), sp.Rational(1, 4)), (_H, _Hpq, _D)
     assert sp.simplify(_Hpq - _H - _D) == 0
-    # Perplexité du modèle A de l’ouverture : 2^2 = 4, et (1/2 · 1/4 · 1/8)^(−1/3) = 4
+    # Perplexité du clavier A de l’ouverture : 2^2 = 4, et (1/2 · 1/4 · 1/8)^(−1/3) = 4
     assert sp.nsimplify((sp.Rational(1, 64)) ** sp.Rational(-1, 3)) == 4
-    print("sympy : H(p) = 3/2, H(p, q) = 7/4, KL(p ‖ q) = 1/4 bit ; perplexité du modèle A = 4")
+    print("sympy : H(p) = 3/2, H(p, q) = 7/4, KL(p ‖ q) = 1/4 bit ; perplexité du clavier A = 4")
     return
 
 

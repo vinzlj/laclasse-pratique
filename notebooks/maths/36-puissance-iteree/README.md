@@ -25,7 +25,7 @@ Programmer la puissance itérée $\mathbf{x}_{k+1} = A\mathbf{x}_k / \lVert A\ma
 - Matrices symétriques aléatoires ($50 \times 50$, et $200 \times 200$ en mode complet) : la valeur propre de plus grand module est retrouvée avec un écart relatif **≤ 10⁻⁸** à `np.linalg.eigh` (mesuré : 7,1 × 10⁻¹³ et 1,9 × 10⁻¹²). Mais il faut 2 154 et 5 306 pas : dans ces matrices, $|\lambda_2/\lambda_1|$ vaut 0,993 et 0,997.
 - Vitesse : pour $|\lambda_2/\lambda_1| = 0{,}5$ ; $0{,}9$ ; $0{,}99$, le sinus de l’angle avec la direction propre passe sous 10⁻⁶ en 21, 133 et 1 387 pas, à **20 % près** de la prévision $\log(10^{-6}/C)/\log|\lambda_2/\lambda_1|$ (20, 129 et 1 350).
 - Descente sur $\frac{1}{2}\mathbf{x}^\top A\mathbf{x}$ ($A$ symétrique définie positive $20 \times 20$) : avec $\eta = 0{,}99 \times 2/\lambda_{\max}$, la norme de $\mathbf{x}$ est divisée par plus de 100 ; avec $\eta = 1{,}01 \times 2/\lambda_{\max}$, elle est multipliée par plus de 10 (en mode complet, 2 000 pas : 10⁻¹⁸ contre 10¹⁶). Exemple du cours $\frac{1}{2}(x^2 + 10y^2)$ : facteurs $(0{,}85 \,;\, -0{,}5)$, $(0{,}8 \,;\, -1)$ et $(0{,}75 \,;\, -1{,}5)$ pour $\eta = 0{,}15$ ; $0{,}2$ ; $0{,}25$.
-- sympy vérifie aussi $A^{10}$ pour $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ et les valeurs propres $1$ et $0{,}7$ du tableau des abonnements.
+- sympy vérifie aussi $A^{10}$ pour $A = \begin{pmatrix} 4 & 1 \\ 2 & 3 \end{pmatrix}$ et les valeurs propres $1$ et $0{,}7$ du tableau des deux boulangeries.
 
 Le notebook s’arrête par `SystemExit` si un seuil n’est pas atteint. Figure : `figures/puissance-iteree.png`.
 
