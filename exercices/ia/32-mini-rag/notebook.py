@@ -857,7 +857,7 @@ def _(mo):
     **au milieu** d'un long contexte qu'au début ou à la fin. On le teste à petite échelle :
     pour 10 questions, 8 passages (le morceau qui contient la réponse et les 7
     meilleurs morceaux qui ne la contiennent pas, donc des distracteurs plausibles), le bon
-    morceau placé en position 1, 4 ou 8 (≈ 2 260 tokens de prompt).
+    morceau placé en position 1, 4 ou 8 (≈ 2 420 tokens de prompt).
     """)
 
 
